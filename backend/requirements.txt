@@ -3,7 +3,7 @@ uvicorn
 pymysql
 cryptography
 sqlalchemy
-openai
+google-genai
 passlib
 bcrypt
 python-jose[cryptography]

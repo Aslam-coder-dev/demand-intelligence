@@ -1,0 +1,2 @@
+﻿E:\fortify\backend\.env.example
+E:\fortify\frontend\.env.example

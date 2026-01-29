@@ -17,11 +17,29 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import SignalDetail from "@/components/SignalDetail";
 import { getApiBaseUrl } from "@/utils/api";
 
+import { motion } from "framer-motion";
+import { Layers, TrendingUp, BarChart3, Loader2, Info } from "lucide-react";
+
 function ClustersContent() {
     const { token } = useAuth();
     const [clusters, setClusters] = useState<Cluster[]>([]);
     const [loading, setLoading] = useState(true);
     const [selectedCluster, setSelectedCluster] = useState<{ id: number; summary: string } | null>(null);
+
+    const container = {
+        hidden: { opacity: 0 },
+        show: {
+            opacity: 1,
+            transition: {
+                staggerChildren: 0.1
+            }
+        }
+    };
+
+    const item = {
+        hidden: { opacity: 0, y: 10 },
+        show: { opacity: 1, y: 0 }
+    };
 
     useEffect(() => {
         fetch(`${getApiBaseUrl()}/clusters`, {
@@ -40,88 +58,102 @@ function ClustersContent() {
 
     if (loading) {
         return (
-            <main className="min-h-screen p-12 bg-neutral-950 flex items-center justify-center">
-                <div className="flex flex-col items-center gap-4">
-                    <div className="w-8 h-8 border-2 border-neutral-800 border-t-neutral-100 rounded-full animate-spin"></div>
-                    <span className="text-neutral-500 text-sm font-mono tracking-widest">ANALYZING SIGNAL...</span>
-                </div>
-            </main>
+            <div className="flex flex-col items-center justify-center py-40">
+                <Loader2 className="w-8 h-8 text-accent animate-spin mb-4" />
+                <span className="text-muted text-xs font-mono tracking-widest uppercase">Analyzing Global Signal...</span>
+            </div>
         );
     }
 
     return (
-        <main className="min-h-screen p-8 bg-neutral-950 text-neutral-100">
-            <div className="max-w-6xl mx-auto">
-                <header className="mb-16 border-b border-neutral-900 pb-8">
-                    <h1 className="text-3xl font-medium tracking-tight text-neutral-100 mb-2">Demand Patterns</h1>
-                    <p className="text-neutral-500">Aggregated signal clusters across all inputs.</p>
+        <main className="min-h-full p-6 md:p-10">
+            <div className="max-w-7xl mx-auto">
+                <header className="mb-16 border-b border-border pb-8">
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground mb-2">Demand Patterns</h1>
+                    <p className="text-muted text-sm">Aggregated signal clusters across all inputs.</p>
                 </header>
 
                 {clusters.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center py-32 border border-dashed border-neutral-900 rounded-lg bg-neutral-950/50">
-                        <p className="text-neutral-500 mb-2 font-medium">No signals recorded.</p>
-                        <p className="text-xs text-neutral-600 font-mono">Submit a demand to initialize the dataset.</p>
-                    </div>
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.98 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="flex flex-col items-center justify-center py-32 border-2 border-dashed border-border rounded-2xl bg-surface/50"
+                    >
+                        <div className="bg-background p-4 rounded-full border border-border mb-6">
+                            <Layers className="w-8 h-8 text-muted" />
+                        </div>
+                        <h3 className="text-lg font-semibold text-foreground mb-2">No patterns identified yet</h3>
+                        <p className="text-sm text-muted max-w-xs text-center">Submit a demand signal to initialize the semantic intelligence engine.</p>
+                    </motion.div>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <motion.div
+                        variants={container}
+                        initial="hidden"
+                        animate="show"
+                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                    >
                         {clusters.map((cluster) => (
-                            <div
+                            <motion.div
                                 key={cluster.id}
-                                className="group relative bg-neutral-900/50 p-6 rounded border border-neutral-800 hover:border-neutral-700 hover:bg-neutral-900 transition-all duration-300 flex flex-col h-full hover:shadow-lg hover:shadow-black/20"
+                                variants={item}
+                                whileHover={{ y: -4, transition: { duration: 0.2 } }}
+                                className="group relative flex flex-col bg-surface border border-border rounded-xl p-6 transition-all hover:shadow-xl hover:shadow-accent/5 hover:border-accent/20"
                             >
-                                {/* Layout Adjustments for Confidence */}
                                 <div className="flex justify-between items-start mb-6">
                                     <div className="flex flex-col gap-1">
-                                        <span className="text-xs font-mono text-neutral-500 uppercase tracking-widest transition-colors group-hover:text-neutral-400">
+                                        <span className="text-[10px] font-bold text-accent uppercase tracking-[0.2em]">
                                             {cluster.domain}
                                         </span>
-                                        <span className="text-[10px] font-mono text-neutral-600 uppercase tracking-tighter">
-                                            {cluster.confidence.replace('_', ' ')}
-                                        </span>
-                                    </div>
-                                    <div className="flex flex-col items-end gap-1">
-                                        <div className="flex items-center gap-2">
-                                            <span className="text-[10px] uppercase text-neutral-600 font-mono tracking-wider transition-colors group-hover:text-neutral-500">Signal Vol</span>
-                                            <span className="text-xl font-medium text-neutral-200 group-hover:text-white transition-colors">{cluster.demand_count}</span>
+                                        <div className="flex items-center gap-1.5 mt-0.5">
+                                            <div className="w-1 h-1 rounded-full bg-muted" />
+                                            <span className="text-[10px] font-bold text-muted uppercase tracking-tighter">
+                                                {cluster.confidence.replace('_', ' ')}
+                                            </span>
                                         </div>
-                                        {cluster.is_trending && (
-                                            <span className="text-[10px] uppercase font-mono text-neutral-500 tracking-widest">Trending</span>
-                                        )}
+                                    </div>
+                                    <div className="flex flex-col items-end">
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-2xl font-bold tracking-tight text-foreground leading-none">{cluster.demand_count}</span>
+                                            {cluster.is_trending && (
+                                                <TrendingUp className="w-4 h-4 text-emerald-500" />
+                                            )}
+                                        </div>
+                                        <span className="text-[10px] font-bold text-muted uppercase tracking-widest mt-1">Total Signals</span>
                                     </div>
                                 </div>
 
-                                {/* Type Badge (Simplified to Neutral) */}
                                 <div className="mb-4">
-                                    <span className="inline-block px-2 py-1 rounded text-[10px] font-medium uppercase tracking-wider border border-neutral-800 bg-neutral-900 text-neutral-400">
+                                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-[9px] font-bold uppercase tracking-wider border border-border bg-background text-muted shadow-sm">
                                         {cluster.demand_type.replace('_', ' ')}
                                     </span>
                                 </div>
 
-                                {/* Summary */}
-                                <p className="text-neutral-400 text-sm leading-relaxed flex-grow mb-6 group-hover:text-neutral-300 transition-colors">
-                                    {cluster.summary ? `"${cluster.summary}"` : <span className="italic text-neutral-600">Pattern analysis pending...</span>}
+                                <p className="text-foreground/80 text-sm leading-relaxed font-medium flex-grow mb-8 group-hover:text-foreground transition-colors">
+                                    {cluster.summary ? `"${cluster.summary}"` : <span className="italic text-muted font-normal">Synthesizing cluster nodes...</span>}
                                 </p>
 
-                                {/* Action */}
-                                <button
-                                    onClick={() => setSelectedCluster({ id: cluster.id, summary: cluster.summary || "Unnamed Pattern" })}
-                                    className="mb-8 w-full py-2.5 bg-neutral-100 text-neutral-950 rounded text-xs font-semibold hover:bg-white transition-all opacity-0 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 shadow-lg shadow-black/20"
-                                >
-                                    Review Raw Signals
-                                </button>
+                                <div className="flex items-center gap-3">
+                                    <button
+                                        onClick={() => setSelectedCluster({ id: cluster.id, summary: cluster.summary || "Unnamed Pattern" })}
+                                        className="flex-1 py-2.5 bg-accent text-background rounded-lg text-xs font-bold hover:opacity-90 transition-all shadow-lg shadow-accent/10"
+                                    >
+                                        Inspect Cluster
+                                    </button>
+                                    <button className="p-2.5 rounded-lg border border-border hover:bg-background transition-colors">
+                                        <Info className="w-4 h-4 text-muted" />
+                                    </button>
+                                </div>
 
-                                {/* Footer */}
-                                <div className="pt-4 border-t border-neutral-800/50 flex justify-between items-center mt-auto group-hover:border-neutral-800 transition-colors">
-                                    <span className="text-[10px] font-mono text-neutral-600 group-hover:text-neutral-500 transition-colors">PATTERN_ID: {cluster.id.toString().padStart(3, '0')}</span>
+                                <div className="mt-8 pt-4 border-t border-border/50 flex justify-between items-center mt-auto">
+                                    <span className="text-[10px] font-bold text-muted/60 tracking-wider">REF: {cluster.id.toString().padStart(3, '0')}</span>
                                     <div className="flex items-center gap-1.5">
-                                        <span className="text-[9px] font-mono text-neutral-600 uppercase tracking-tighter opacity-0 group-hover:opacity-100 transition-opacity">Active Signal</span>
-                                        <div className="w-1.5 h-1.5 rounded-full bg-neutral-800 group-hover:bg-neutral-100 transition-colors duration-500 shadow-[0_0_8px_rgba(255,255,255,0)] group-hover:shadow-[0_0_8px_rgba(255,255,255,0.4)]"></div>
+                                        <div className="w-1.5 h-1.5 rounded-full bg-muted/30 group-hover:bg-accent transition-colors duration-500 shadow-[0_0_8px_rgba(255,255,255,0)] group-hover:shadow-[0_0_8px_rgba(var(--color-accent),0.4)]" />
+                                        <span className="text-[10px] font-bold text-muted uppercase tracking-widest">Semantic Match</span>
                                     </div>
                                 </div>
-                            </div>
-
+                            </motion.div>
                         ))}
-                    </div>
+                    </motion.div>
                 )}
             </div>
 

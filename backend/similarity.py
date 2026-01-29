@@ -3,21 +3,23 @@ import math
 from typing import List, Optional
 from sqlalchemy.orm import Session
 from models import Cluster
-from openai import OpenAI
+from google import genai
+from google.genai import types
 
 def generate_embedding(text: str) -> List[float]:
-    api_key = os.environ.get("OPENAI_API_KEY")
+    api_key = os.environ.get("GEMINI_API_KEY")
     if not api_key:
-        raise ValueError("OPENAI_API_KEY environment variable is not set. Embedding generation failed.")
+        raise ValueError("GEMINI_API_KEY environment variable is not set. Embedding generation failed.")
 
-    client = OpenAI(api_key=api_key)
+    client = genai.Client(api_key=api_key)
     
-    response = client.embeddings.create(
-        input=text,
-        model="text-embedding-3-small"
+    result = client.models.embed_content(
+        model="text-embedding-004",
+        contents=text,
+        config=types.EmbedContentConfig(task_type="RETRIEVAL_DOCUMENT")
     )
     
-    embedding = response.data[0].embedding
+    embedding = result.embeddings[0].values
     norm = math.sqrt(sum(x * x for x in embedding))
     
     if norm == 0:

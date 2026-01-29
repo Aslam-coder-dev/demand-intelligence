@@ -1,0 +1,4 @@
+Testing root with password=''
+FAILED with password='': (1045, "Access denied for user 'root'@'localhost' (using password: NO)")
+Testing root with password='password'
+FAILED with password='password': (1045, "Access denied for user 'root'@'localhost' (using password: YES)")

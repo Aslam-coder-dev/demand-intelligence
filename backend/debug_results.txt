@@ -1,0 +1,6 @@
+Testing connectivity with DATABASE_URL: mysql+pymysql://root:password@localhost:3306/fortify_db
+Attempting PyMySQL connect to SERVER: host=localhost, user=root, password=password
+PyMySQL Server connection FAILED: (1045, "Access denied for user 'root'@'localhost' (using password: YES)")
+Attempting SQLAlchemy engine connect...
+SQLAlchemy connection FAILED: (pymysql.err.OperationalError) (1045, "Access denied for user 'root'@'localhost' (using password: YES)")
+(Background on this error at: https://sqlalche.me/e/20/e3q8)

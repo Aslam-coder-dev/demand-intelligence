@@ -16,6 +16,9 @@ const MOCK_PRODUCTS = [
     { id: 6, name: "NanoSensor X1", domain: "hardware" },
 ];
 
+import { motion, AnimatePresence } from "framer-motion";
+import { Send, Search, Check, ChevronDown, Package, HelpCircle, AlertCircle, X, Info, Activity } from "lucide-react";
+
 function DemandForm() {
     const router = useRouter();
     const { token } = useAuth();
@@ -32,7 +35,6 @@ function DemandForm() {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [error, setError] = useState("");
 
-    // Product Select State
     const [productSearch, setProductSearch] = useState("");
     const [isProductOpen, setIsProductOpen] = useState(false);
     const [selectedProductName, setSelectedProductName] = useState("");
@@ -56,7 +58,7 @@ function DemandForm() {
     const handleProductSelect = (product: { id: number; name: string } | null, isNoProduct: boolean = false) => {
         if (isNoProduct) {
             setFormData(prev => ({ ...prev, no_product: true, product_id: "" }));
-            setSelectedProductName("No existing product");
+            setSelectedProductName("Generic / No target");
             setProductSearch("");
         } else if (product) {
             setFormData(prev => ({ ...prev, no_product: false, product_id: product.id }));
@@ -79,9 +81,7 @@ function DemandForm() {
     );
 
     const isValid = () => {
-        if (!formData.context || formData.context.length > 120) return false;
-        if (!formData.problem || formData.problem.length > 120) return false;
-        if (!formData.impact || formData.impact.length > 120) return false;
+        if (!formData.context || !formData.problem || !formData.impact) return false;
         if (!formData.no_product && !formData.product_id) return false;
         return true;
     };
@@ -125,58 +125,64 @@ function DemandForm() {
         }
     };
 
-    const CharCount = ({ current, max }: { current: number; max: number }) => (
-        <span className={`text-xs font-mono transition-colors ${current > max ? "text-red-500" : current >= max - 10 ? "text-amber-500" : "text-neutral-600"}`}>
-            {current}/{max}
-        </span>
-    );
-
     return (
-        <main className="flex min-h-screen flex-col items-center justify-center p-6 bg-neutral-950 text-neutral-100">
-            <div className="w-full max-w-xl">
-                <div className="mb-8">
-                    <h2 className="text-xl font-medium tracking-tight text-neutral-100">Submit Signal</h2>
-                    <p className="text-sm text-neutral-500 mt-1">Log a raw demand signal for analysis.</p>
+        <main className="min-h-full py-12 px-6 md:px-10 flex flex-col items-center">
+            <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="w-full max-w-2xl"
+            >
+                <div className="mb-10 text-center md:text-left">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent/10 border border-accent/20 text-accent text-[10px] font-bold uppercase tracking-widest mb-4">
+                        <Send className="w-3 h-3" />
+                        Signal Ingression
+                    </div>
+                    <h2 className="text-3xl font-bold tracking-tight text-foreground">Log New Demand</h2>
+                    <p className="text-muted text-sm mt-2">Capture raw requirements to surface patterns.</p>
                 </div>
 
                 {error && (
-                    <div className="bg-red-950/30 border border-red-900/50 text-red-200 p-3 rounded mb-6 text-sm flex items-center gap-2">
-                        <span className="text-red-500">!</span> {error}
-                    </div>
+                    <motion.div
+                        initial={{ opacity: 0, scale: 0.95 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="bg-red-500/10 border border-red-500/20 text-red-500 p-4 rounded-xl mb-8 text-sm flex items-center gap-3"
+                    >
+                        <AlertCircle className="w-4 h-4" />
+                        <span className="font-medium">{error}</span>
+                    </motion.div>
                 )}
 
                 <form onSubmit={handleSubmit} className="space-y-8">
                     {/* Meta Section */}
-                    <div className="space-y-4 p-5 bg-neutral-900/50 border border-neutral-800 rounded-lg">
-                        <div className="grid grid-cols-2 gap-4">
+                    <div className="p-6 bg-surface border border-border rounded-2xl shadow-sm space-y-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Domain</label>
+                                <label className="block text-[10px] font-bold text-muted uppercase tracking-widest mb-2.5 ml-1">Domain Context</label>
                                 <select
                                     name="domain"
                                     value={formData.domain}
                                     onChange={(e) => {
                                         handleChange(e);
-                                        // Clear product when domain changes as products belong to domains
                                         setFormData(prev => ({ ...prev, product_id: "", no_product: false }));
                                         setSelectedProductName("");
                                     }}
-                                    className="w-full bg-neutral-950 border border-neutral-800 rounded px-3 py-2 text-sm text-neutral-200 focus:outline-none focus:border-neutral-600 transition-colors"
+                                    className="w-full bg-background border border-border rounded-xl px-4 py-2.5 text-sm font-medium text-foreground focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all outline-none"
                                 >
-                                    <option value="software">Software</option>
-                                    <option value="hardware">Hardware</option>
+                                    <option value="software">Software Engineering</option>
+                                    <option value="hardware">Hardware Systems</option>
                                 </select>
                             </div>
                             <div>
-                                <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Type</label>
+                                <label className="block text-[10px] font-bold text-muted uppercase tracking-widest mb-2.5 ml-1">Demand Type</label>
                                 <select
                                     name="demand_type"
                                     value={formData.demand_type}
                                     onChange={handleChange}
-                                    className="w-full bg-neutral-950 border border-neutral-800 rounded px-3 py-2 text-sm text-neutral-200 focus:outline-none focus:border-neutral-600 transition-colors"
+                                    className="w-full bg-background border border-border rounded-xl px-4 py-2.5 text-sm font-medium text-foreground focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all outline-none"
                                 >
                                     <option value="feature_missing">Feature Missing</option>
-                                    <option value="poor_experience">Poor Experience</option>
-                                    <option value="performance_issue">Performance Issue</option>
+                                    <option value="poor_experience">Poor UX Experience</option>
+                                    <option value="performance_issue">Performance Deficit</option>
                                     <option value="integration_gap">Integration Gap</option>
                                     <option value="reliability_issue">Reliability Issue</option>
                                 </select>
@@ -184,140 +190,162 @@ function DemandForm() {
                         </div>
 
                         <div className="relative" ref={wrapperRef}>
-                            <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider mb-2">Product Target</label>
+                            <label className="block text-[10px] font-bold text-muted uppercase tracking-widest mb-2.5 ml-1">Target Infrastructure</label>
 
-                            {/* Selected State or Search Input */}
                             <div
-                                className={`w-full bg-neutral-950 border rounded px-3 py-2 text-sm flex justify-between items-center cursor-text transition-colors ${isProductOpen ? 'border-neutral-600 ring-1 ring-neutral-800' : 'border-neutral-800 hover:border-neutral-700'}`}
+                                className={`group w-full bg-background border rounded-xl px-4 py-2.5 text-sm flex justify-between items-center cursor-text transition-all ${isProductOpen ? 'ring-2 ring-accent/10 border-accent shadowed' : 'border-border hover:border-accent/40'}`}
                                 onClick={() => setIsProductOpen(true)}
                             >
+                                <div className="flex items-center gap-3 w-full overflow-hidden">
+                                    <Package className={`w-4 h-4 ${selectedProductName ? 'text-accent' : 'text-muted'}`} />
+                                    {selectedProductName ? (
+                                        <div className="flex items-center gap-2 w-full truncate">
+                                            <span className="text-foreground font-semibold truncate">{selectedProductName}</span>
+                                            {!formData.no_product && (
+                                                <span className="text-[9px] font-bold text-muted uppercase tracking-tighter bg-surface px-1.5 py-0.5 rounded border border-border">ID {formData.product_id}</span>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <input
+                                            type="text"
+                                            placeholder="Search available products..."
+                                            value={productSearch}
+                                            onChange={(e) => {
+                                                setProductSearch(e.target.value);
+                                                setIsProductOpen(true);
+                                            }}
+                                            className="bg-transparent border-none outline-none w-full text-foreground placeholder:text-muted/60 font-medium"
+                                            onFocus={() => setIsProductOpen(true)}
+                                        />
+                                    )}
+                                </div>
+
                                 {selectedProductName ? (
-                                    <div className="flex items-center gap-2 w-full">
-                                        <span className={`px-2 py-0.5 rounded text-xs font-medium ${formData.no_product ? 'bg-neutral-800 text-neutral-400' : 'bg-blue-900/30 text-blue-300'}`}>
-                                            {formData.no_product ? 'Generic' : 'ID: ' + formData.product_id}
-                                        </span>
-                                        <span className="text-neutral-200 font-medium truncate flex-1">{selectedProductName}</span>
-                                        <button
-                                            type="button"
-                                            onClick={clearProduct}
-                                            className="text-neutral-500 hover:text-neutral-300 p-1 rounded-full hover:bg-neutral-800"
-                                        >
-                                            ✕
-                                        </button>
-                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={clearProduct}
+                                        className="p-1 rounded-md hover:bg-surface text-muted hover:text-red-500 transition-colors"
+                                    >
+                                        <X className="w-4 h-4" />
+                                    </button>
                                 ) : (
-                                    <input
-                                        type="text"
-                                        placeholder="Search product..."
-                                        value={productSearch}
-                                        onChange={(e) => {
-                                            setProductSearch(e.target.value);
-                                            setIsProductOpen(true);
-                                        }}
-                                        className="bg-transparent border-none outline-none w-full text-neutral-200 placeholder:text-neutral-600"
-                                        onFocus={() => setIsProductOpen(true)}
-                                    />
+                                    <ChevronDown className={`w-4 h-4 text-muted transition-transform ${isProductOpen ? 'rotate-180' : ''}`} />
                                 )}
                             </div>
 
-                            {/* Dropdown */}
-                            {isProductOpen && !selectedProductName && (
-                                <div className="absolute top-full left-0 w-full mt-1 bg-neutral-900 border border-neutral-800 rounded shadow-xl z-50 max-h-60 overflow-y-auto divide-y divide-neutral-800/50">
-                                    <button
-                                        type="button"
-                                        onClick={() => handleProductSelect(null, true)}
-                                        className="w-full text-left px-4 py-3 text-sm text-neutral-400 hover:bg-neutral-800 hover:text-neutral-200 transition-colors flex items-center justify-between group"
+                            <AnimatePresence>
+                                {isProductOpen && !selectedProductName && (
+                                    <motion.div
+                                        initial={{ opacity: 0, y: 5 }}
+                                        animate={{ opacity: 1, y: 0 }}
+                                        exit={{ opacity: 0, y: 5 }}
+                                        className="absolute top-full left-0 w-full mt-2 bg-background border border-border rounded-xl shadow-2xl z-50 overflow-hidden divide-y divide-border/50"
                                     >
-                                        <span>No existing product</span>
-                                        <span className="text-xs border border-neutral-800 rounded px-1 group-hover:border-neutral-600">Generic</span>
-                                    </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleProductSelect(null, true)}
+                                            className="w-full text-left px-4 py-3 text-sm text-foreground hover:bg-surface transition-all flex items-center justify-between group"
+                                        >
+                                            <div className="flex items-center gap-2">
+                                                <HelpCircle className="w-3.5 h-3.5 text-muted group-hover:text-accent" />
+                                                <span className="font-medium">No specific product target</span>
+                                            </div>
+                                            <span className="text-[9px] font-bold text-muted uppercase tracking-widest border border-border rounded px-1.5 py-0.5 group-hover:bg-background transition-colors">Generic</span>
+                                        </button>
 
-                                    {filteredProducts.length > 0 ? (
-                                        filteredProducts.map(product => (
-                                            <button
-                                                key={product.id}
-                                                type="button"
-                                                onClick={() => handleProductSelect(product)}
-                                                className="w-full text-left px-4 py-3 text-sm text-neutral-300 hover:bg-neutral-800 hover:text-white transition-colors"
-                                            >
-                                                {product.name}
-                                            </button>
-                                        ))
-                                    ) : (
-                                        <div className="px-4 py-3 text-xs text-neutral-600 italic">
-                                            No products found matching &quot;{productSearch}&quot;
+                                        <div className="max-h-48 overflow-y-auto">
+                                            {filteredProducts.length > 0 ? (
+                                                filteredProducts.map(product => (
+                                                    <button
+                                                        key={product.id}
+                                                        type="button"
+                                                        onClick={() => handleProductSelect(product)}
+                                                        className="w-full text-left px-5 py-3 text-sm text-muted hover:text-foreground hover:bg-surface transition-all flex items-center justify-between group"
+                                                    >
+                                                        <span className="font-medium">{product.name}</span>
+                                                        <Check className="w-3.5 h-3.5 text-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+                                                    </button>
+                                                ))
+                                            ) : (
+                                                <div className="px-5 py-4 text-xs text-muted/60 italic flex items-center gap-2">
+                                                    <Info className="w-3.5 h-3.5" />
+                                                    No matches for &quot;{productSearch}&quot;
+                                                </div>
+                                            )}
                                         </div>
-                                    )}
-                                </div>
-                            )}
+                                    </motion.div>
+                                )}
+                            </AnimatePresence>
                         </div>
                     </div>
 
                     {/* Content Section */}
-                    <div className="space-y-6">
-                        <div className="relative group">
-                            <div className="flex justify-between mb-2">
-                                <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider">Context</label>
-                                <CharCount current={formData.context.length} max={120} />
-                            </div>
+                    <div className="grid grid-cols-1 gap-6">
+                        <div className="space-y-2">
+                            <label className="block text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Workflow Context</label>
                             <textarea
                                 name="context"
                                 value={formData.context}
                                 onChange={handleChange}
-                                maxLength={120}
                                 required
-                                className="w-full bg-neutral-900 border border-neutral-800 rounded p-3 text-sm text-neutral-200 h-24 resize-none focus:outline-none focus:border-neutral-600 transition-colors placeholder:text-neutral-700"
-                                placeholder="Describe the user's situation or workflow..."
+                                className="w-full bg-surface border border-border rounded-2xl p-4 text-sm font-medium text-foreground h-28 resize-none focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all outline-none placeholder:text-muted/40"
+                                placeholder="Describe the current environment or specific user journey..."
                             />
                         </div>
 
-                        <div className="relative group">
-                            <div className="flex justify-between mb-2">
-                                <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider">Problem</label>
-                                <CharCount current={formData.problem.length} max={120} />
-                            </div>
+                        <div className="space-y-2">
+                            <label className="block text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Observed Problem</label>
                             <textarea
                                 name="problem"
                                 value={formData.problem}
                                 onChange={handleChange}
-                                maxLength={120}
                                 required
-                                className="w-full bg-neutral-900 border border-neutral-800 rounded p-3 text-sm text-neutral-200 h-24 resize-none focus:outline-none focus:border-neutral-600 transition-colors placeholder:text-neutral-700"
-                                placeholder="What specific barrier or failure occurred?"
+                                className="w-full bg-surface border border-border rounded-2xl p-4 text-sm font-medium text-foreground h-28 resize-none focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all outline-none placeholder:text-muted/40"
+                                placeholder="What exact failure or friction point was encountered?"
                             />
                         </div>
 
-                        <div className="relative group">
-                            <div className="flex justify-between mb-2">
-                                <label className="block text-xs font-medium text-neutral-500 uppercase tracking-wider">Impact</label>
-                                <CharCount current={formData.impact.length} max={120} />
-                            </div>
+                        <div className="space-y-2">
+                            <label className="block text-[10px] font-bold text-muted uppercase tracking-widest ml-1">Business Impact</label>
                             <textarea
                                 name="impact"
                                 value={formData.impact}
                                 onChange={handleChange}
-                                maxLength={120}
                                 required
-                                className="w-full bg-neutral-900 border border-neutral-800 rounded p-3 text-sm text-neutral-200 h-24 resize-none focus:outline-none focus:border-neutral-600 transition-colors placeholder:text-neutral-700"
-                                placeholder="What is the cost or consequence to the user?"
+                                className="w-full bg-surface border border-border rounded-2xl p-4 text-sm font-medium text-foreground h-28 resize-none focus:ring-2 focus:ring-accent/10 focus:border-accent transition-all outline-none placeholder:text-muted/40"
+                                placeholder="Quantify the cost, risk, or friction for the customer..."
                             />
                         </div>
                     </div>
 
-                    <div className="pt-4 border-t border-neutral-900">
+                    <div className="pt-8 mb-20 text-center">
                         <button
                             type="submit"
                             disabled={!isValid() || isSubmitting}
-                            className="w-full bg-neutral-100 text-neutral-950 py-3 rounded text-sm font-medium hover:bg-white disabled:bg-neutral-800 disabled:text-neutral-500 disabled:cursor-not-allowed transition-all duration-200"
+                            className="w-full max-w-xs mx-auto flex items-center justify-center gap-2 bg-accent text-background py-4 rounded-xl text-sm font-bold shadow-xl shadow-accent/20 hover:opacity-90 disabled:bg-surface disabled:text-muted disabled:shadow-none disabled:cursor-not-allowed transition-all"
                         >
-                            {isSubmitting ? "Submitting Signal..." : "Submit Signal"}
+                            {isSubmitting ? (
+                                <>
+                                    <Loader2 className="w-4 h-4 animate-spin" />
+                                    <span>Transmitting Signal...</span>
+                                </>
+                            ) : (
+                                <>
+                                    <Send className="w-4 h-4" />
+                                    <span>Submit Signal for Analysis</span>
+                                </>
+                            )}
                         </button>
                     </div>
                 </form>
-            </div>
+            </motion.div>
         </main>
     );
 }
+
+const Loader2 = ({ className }: { className?: string }) => (
+    <Activity className={`${className} animate-pulse`} />
+);
 
 export default function NewDemandPage() {
     return (

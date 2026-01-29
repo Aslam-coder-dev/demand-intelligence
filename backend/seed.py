@@ -1,6 +1,6 @@
 import random
 from sqlalchemy.orm import Session
-from models import SessionLocal, engine, Base, Company, Product, Demand, Cluster, DomainEnum, DemandTypeEnum
+from models import SessionLocal, engine, Base, Company, Product, Demand, Cluster, DomainEnum, DemandTypeEnum, User, UserRoleEnum
 from similarity import generate_embedding, find_matching_cluster
 
 # Ensure tables exist (Reset for schema changes)
@@ -59,7 +59,7 @@ def seed_data():
         try:
             generate_embedding("test")
         except Exception:
-            print("OpenAI API inaccessible (quota or key). Using Offline Seed Mode...")
+            print("Gemini API inaccessible (quota or key). Using Offline Seed Mode...")
             use_openai = False
 
         for d_set in demand_sets:
@@ -115,8 +115,17 @@ def seed_data():
                     cluster_id=cluster_id
                 ))
         
+        # Add a default company user for testing
+        from auth import get_password_hash
+        test_user = User(
+            email="test@company.com",
+            hashed_password=get_password_hash("password123"),
+            role=UserRoleEnum.company
+        )
+        db.add(test_user)
+        
         db.commit()
-        print("Seed complete.")
+        print("Seed complete. Default User: test@company.com / password123")
     except Exception as e:
         import traceback
         print(f"Error: {e}")
